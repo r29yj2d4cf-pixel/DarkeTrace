@@ -1,0 +1,258 @@
+const platforms = [
+  ["Instagram", u => `https://www.instagram.com/${encodeURIComponent(u)}/`],
+  ["TikTok", u => `https://www.tiktok.com/@${encodeURIComponent(u)}`],
+  ["YouTube", u => `https://www.youtube.com/@${encodeURIComponent(u)}`],
+  ["Facebook", u => `https://www.facebook.com/${encodeURIComponent(u)}`],
+  ["X / Twitter", u => `https://x.com/${encodeURIComponent(u)}`],
+  ["Reddit", u => `https://www.reddit.com/user/${encodeURIComponent(u)}/`],
+  ["GitHub", u => `https://github.com/${encodeURIComponent(u)}`],
+  ["Pinterest", u => `https://www.pinterest.com/${encodeURIComponent(u)}/`],
+  ["Twitch", u => `https://www.twitch.tv/${encodeURIComponent(u)}`],
+  ["Discord", u => `https://discord.com/users/${encodeURIComponent(u)}`],
+  ["Snapchat", u => `https://www.snapchat.com/add/${encodeURIComponent(u)}`],
+  ["Telegram", u => `https://t.me/${encodeURIComponent(u)}`],
+  ["Steam", u => `https://steamcommunity.com/id/${encodeURIComponent(u)}`],
+  ["Roblox", u => `https://www.roblox.com/search/users?keyword=${encodeURIComponent(u)}`],
+  ["Spotify", u => `https://open.spotify.com/search/${encodeURIComponent(u)}`],
+  ["SoundCloud", u => `https://soundcloud.com/${encodeURIComponent(u)}`],
+  ["Medium", u => `https://medium.com/@${encodeURIComponent(u)}`],
+  ["Tumblr", u => `https://${encodeURIComponent(u)}.tumblr.com/`],
+  ["Threads", u => `https://www.threads.net/@${encodeURIComponent(u)}`],
+  ["LinkedIn", u => `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(u)}`],
+  ["GitLab", u => `https://gitlab.com/${encodeURIComponent(u)}`],
+  ["Stack Overflow", u => `https://stackoverflow.com/users?tab=users&search=${encodeURIComponent(u)}`],
+  ["Keybase", u => `https://keybase.io/${encodeURIComponent(u)}`],
+  ["Kaggle", u => `https://www.kaggle.com/${encodeURIComponent(u)}`],
+  ["Patreon", u => `https://www.patreon.com/${encodeURIComponent(u)}`],
+  ["Behance", u => `https://www.behance.net/${encodeURIComponent(u)}`],
+  ["Dribbble", u => `https://dribbble.com/${encodeURIComponent(u)}`],
+  ["Vimeo", u => `https://vimeo.com/${encodeURIComponent(u)}`],
+  ["Flickr", u => `https://www.flickr.com/people/${encodeURIComponent(u)}/`],
+  ["Mastodon", u => `https://mastodon.social/@${encodeURIComponent(u)}`]
+];
+
+const searchForm = document.getElementById("searchForm");
+if (searchForm) {
+  searchForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const username = document.getElementById("username").value.trim().replace(/^@+/, "");
+    if (!username) return;
+    window.location.href = `results.html?username=${encodeURIComponent(username)}`;
+  });
+}
+
+const resultContainer = document.getElementById("platformResults");
+if (resultContainer) {
+  const params = new URLSearchParams(window.location.search);
+  const username = (params.get("username") || "").trim().replace(/^@+/, "").slice(0, 60);
+  document.getElementById("queryPill").textContent = `@${username || "non renseigné"}`;
+  document.getElementById("pageTitle").textContent = username ? "RÉSULTATS" : "RECHERCHE VIDE";
+  document.getElementById("countLabel").textContent = `${platforms.length} PLATEFORMES`;
+  if (!username) {
+    resultContainer.innerHTML = `<p class="muted">Aucun pseudo fourni. <a href="index.html">Retourner à la recherche</a>.</p>`;
+  } else {
+    platforms.forEach(([name, makeUrl]) => {
+      const url = makeUrl(username);
+      const card = document.createElement("article");
+      card.className = "result-card";
+      const title = document.createElement("strong");
+      title.textContent = name;
+      const status = document.createElement("span");
+      status.className = "pending";
+      status.textContent = "À vérifier";
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ouvrir le lien ↗";
+      card.append(title, status, link);
+      resultContainer.appendChild(card);
+    });
+  }
+
+  const fields = ["firstName", "lastName", "birthDate", "city", "bio", "source"];
+  const preview = document.getElementById("profilePreview");
+  document.getElementById("saveProfile").addEventListener("click", () => {
+    const values = Object.fromEntries(fields.map(id => [id, document.getElementById(id).value.trim()]));
+    const labels = {
+      firstName: "Prénom", lastName: "Nom", birthDate: "Date de naissance",
+      city: "Ville", bio: "Biographie", source: "Source"
+    };
+    preview.replaceChildren();
+    const label = document.createElement("span");
+    label.className = "preview-label";
+    label.textContent = "APERÇU — INFORMATIONS FOURNIES";
+    preview.appendChild(label);
+    fields.forEach(id => {
+      const row = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = `${labels[id]} : `;
+      const value = values[id] || "Non renseigné";
+      if (id === "source" && values[id]) {
+        const a = document.createElement("a");
+        a.href = values[id];
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Consulter la source";
+        row.append(strong, a);
+      } else {
+        row.append(strong, document.createTextNode(value));
+      }
+      preview.appendChild(row);
+    });
+  });
+  document.getElementById("clearProfile").addEventListener("click", () => {
+    fields.forEach(id => document.getElementById(id).value = "");
+    preview.innerHTML = `<span class="preview-label">APERÇU</span><p>Aucune information ajoutée. Les champs non renseignés restent indiqués comme tels.</p>`;
+  });
+}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>DARKTRACE OSINT — Username Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">D</span><span>DARKTRACE <i>OSINT</i></span></a>
+    <span class="status"><b></b> PUBLIC DATA ONLY</span>
+  </header>
+  <main class="hero">
+    <div class="eyebrow"><span></span> OPEN SOURCE INTELLIGENCE</div>
+    <h1>USERNAME <em>SEARCH</em></h1>
+    <p class="lead">Explore les profils et les informations qu'une personne a choisi de rendre publics.</p>
+    <form id="searchForm" class="search-panel">
+      <label for="username">NOM D'UTILISATEUR</label>
+      <div class="input-row">
+        <span class="at">@</span>
+        <input id="username" name="username" type="text" maxlength="60" autocomplete="off" placeholder="exemple123" required>
+        <button type="submit">RECHERCHER <span>↗</span></button>
+      </div>
+      <p class="hint">Aucun compte n'est contacté. Les liens proposés doivent être vérifiés manuellement.</p>
+    </form>
+    <section class="platform-section">
+      <div class="section-heading"><span>PLATEFORMES PRISES EN CHARGE</span><small>LIENS PUBLICS</small></div>
+      <div class="platform-grid">
+        <span>Instagram</span><span>TikTok</span><span>YouTube</span><span>Facebook</span>
+        <span>X / Twitter</span><span>Reddit</span><span>GitHub</span><span>Pinterest</span>
+        <span>Twitch</span><span>Discord</span><span>Snapchat</span><span>Telegram</span>
+        <span>Steam</span><span>Roblox</span><span>Spotify</span><span>SoundCloud</span>
+        <span>Medium</span><span>Tumblr</span><span>Threads</span><span>LinkedIn</span>
+        <span>GitLab</span><span>Stack Overflow</span><span>Keybase</span><span>Kaggle</span>
+        <span>Patreon</span><span>Behance</span><span>Dribbble</span><span>Vimeo</span>
+        <span>Flickr</span><span>Mastodon</span>
+      </div>
+    </section>
+  </main>
+  <footer>© DARKTRACE OSINT <span>·</span> OUTIL DE RECHERCHE DE SOURCES PUBLIQUES</footer>
+  <script src="app.js"></script>
+</body>
+</html>
+# DARKTRACE OSINT — Username Search
+
+Site statique prêt pour GitHub Pages.
+
+## Fichiers
+- `index.html` : page de recherche
+- `results.html` : page de résultats distincte
+- `style.css` : design noir et rouge responsive
+- `app.js` : navigation et liens de profils publics
+
+## Utilisation
+1. Décompressez l'archive.
+2. Ouvrez `index.html` pour tester localement.
+3. Créez un dépôt GitHub et envoyez les quatre fichiers à la racine.
+4. Dans **Settings → Pages**, choisissez la branche `main` et le dossier `/ (root)`.
+5. Enregistrez : GitHub Pages publiera le site.
+
+## Limites importantes
+Le site génère des liens publics à vérifier manuellement. Il ne confirme pas automatiquement l'existence d'un compte et ne scrape pas les plateformes. Les plateformes peuvent modifier leurs URL ou exiger une connexion.
+La fiche d'informations est remplie manuellement avec des informations publiées volontairement ou fournies avec autorisation. Les données saisies restent dans la page : aucun serveur ni stockage distant n'est utilisé.
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>Résultats — DARKTRACE OSINT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">D</span><span>DARKTRACE <i>OSINT</i></span></a>
+    <a class="back-link" href="index.html">← Nouvelle recherche</a>
+  </header>
+  <main class="results-wrap">
+    <div class="eyebrow"><span></span> USERNAME INTELLIGENCE</div>
+    <div class="result-title-row">
+      <div><h1 id="pageTitle">RÉSULTATS</h1><p class="lead">Liens de profils publics correspondant au pseudo saisi.</p></div>
+      <div class="query-pill" id="queryPill">@username</div>
+    </div>
+    <section class="notice">
+      <strong>À savoir</strong>
+      <p>Cette page ne confirme pas automatiquement qu'un compte existe. Chaque lien doit être ouvert et vérifié. Les plateformes peuvent bloquer ou modifier leurs URL.</p>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><span>PROFILS À VÉRIFIER</span><small id="countLabel">30 PLATEFORMES</small></div>
+      <div id="platformResults" class="result-grid"></div>
+    </section>
+    <section class="panel profile-panel">
+      <div class="section-heading"><span>FICHE D'INFORMATIONS PUBLIQUES</span><small>NON AUTOMATISÉE</small></div>
+      <p class="muted">Ajoute uniquement des informations que la personne a elle-même rendues publiques ou qu'elle t'a autorisé à utiliser. Les champs restent dans cette page et ne sont envoyés à aucun serveur.</p>
+      <div class="info-grid">
+        <div class="info-item"><label for="firstName">Prénom</label><input id="firstName" placeholder="Non renseigné"></div>
+        <div class="info-item"><label for="lastName">Nom</label><input id="lastName" placeholder="Non renseigné"></div>
+        <div class="info-item"><label for="birthDate">Date de naissance publique</label><input id="birthDate" type="date"></div>
+        <div class="info-item"><label for="city">Ville publiquement indiquée</label><input id="city" placeholder="Non renseignée"></div>
+        <div class="info-item full"><label for="bio">Biographie / description publique</label><textarea id="bio" rows="3" placeholder="Non renseignée"></textarea></div>
+        <div class="info-item full"><label for="source">Source publique (URL)</label><input id="source" type="url" placeholder="https://..."></div>
+      </div>
+      <div class="actions">
+        <button id="saveProfile" class="secondary-btn" type="button">AFFICHER LA FICHE</button>
+        <button id="clearProfile" class="quiet-btn" type="button">EFFACER</button>
+      </div>
+      <div id="profilePreview" class="preview" aria-live="polite">
+        <span class="preview-label">APERÇU</span>
+        <p>Aucune information ajoutée. Les champs non renseignés restent indiqués comme tels.</p>
+      </div>
+    </section>
+    <p class="privacy-note">DARKTRACE OSINT ne collecte pas de NIR, coordonnées privées, IBAN, adresse personnelle ou données confidentielles. Il ne déduit pas l'identité réelle d'une personne à partir d'un pseudo.</p>
+  </main>
+  <footer>© DARKTRACE OSINT <span>·</span> PUBLIC DATA ONLY</footer>
+  <script src="app.js"></script>
+</body>
+</html>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#09090d;--panel:#111117;--panel2:#17171f;--red:#f04444;--red2:#a71924;--text:#f4f4f6;--muted:#92929e;--line:#292932}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#241014 0%,var(--bg) 42%);color:var(--text);font-family:Manrope,Arial,sans-serif;position:relative}
+.grid-bg{position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+.topbar{height:76px;padding:0 clamp(20px,6vw,88px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none;font-weight:800;letter-spacing:.08em;font-size:14px}.brand i{font-style:normal;color:var(--red)}
+.brand-mark{width:32px;height:32px;border:1px solid var(--red);display:grid;place-items:center;color:var(--red);font-family:'DM Mono',monospace;font-size:19px;box-shadow:0 0 18px #f0444430}
+.status,.eyebrow,.section-heading,.hint,.preview-label{font-family:'DM Mono',monospace;letter-spacing:.12em}.status{font-size:10px;color:#b8b8c2}.status b,.eyebrow span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e54545;margin-right:8px;box-shadow:0 0 10px #f04444}
+.hero{width:min(920px,calc(100% - 40px));margin:86px auto 70px;position:relative}.eyebrow{font-size:11px;color:#e56b6b;display:flex;align-items:center}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.04;letter-spacing:-.055em;margin:19px 0 13px;font-weight:800}h1 em{font-style:normal;color:var(--red);text-shadow:0 0 35px #f0444430}
+.lead{color:var(--muted);font-size:15px;line-height:1.7;margin:0 0 34px;max-width:640px}
+.search-panel,.panel{background:linear-gradient(145deg,#15151d,#0e0e14);border:1px solid #39303a;border-radius:13px;padding:24px;box-shadow:0 18px 60px #0005}
+.search-panel label,.info-item label{display:block;color:#b6b6c0;font:10px 'DM Mono',monospace;letter-spacing:.13em;margin-bottom:12px}
+.input-row{display:flex;align-items:center;gap:12px;background:#09090e;border:1px solid #34343e;border-radius:8px;padding:7px 8px 7px 15px}.at{font:18px 'DM Mono',monospace;color:var(--red)}
+.input-row input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;font:15px 'DM Mono',monospace;padding:12px 0}
+button{cursor:pointer;border:0;font:700 11px 'DM Mono',monospace;letter-spacing:.06em}.input-row button,.secondary-btn{background:linear-gradient(110deg,#c52c37,#8e101c);color:white;border-radius:6px;padding:15px 19px;box-shadow:0 5px 20px #b51e2b30}.input-row button span{font-size:15px;margin-left:8px}
+.hint{font-size:9px;color:#73737e;letter-spacing:.02em;margin:14px 0 0}
+.platform-section{margin-top:42px}.section-heading{display:flex;justify-content:space-between;align-items:center;color:#d4d4dc;font-size:10px;margin-bottom:16px}.section-heading small{font-size:9px;color:#73737e}
+.platform-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.platform-grid span{background:#121219;border:1px solid #25252e;border-radius:6px;padding:12px 9px;text-align:center;color:#b9b9c3;font-size:11px}
+footer{border-top:1px solid #ffffff12;padding:22px;text-align:center;color:#666672;font:9px 'DM Mono',monospace;letter-spacing:.12em;position:relative}footer span{color:var(--red);padding:0 8px}
+.results-wrap{width:min(1040px,calc(100% - 40px));margin:52px auto 65px;position:relative}.back-link{color:#c6c6ce;text-decoration:none;font:11px 'DM Mono',monospace}.back-link:hover,.result-card a:hover{color:#ff7777}
+.result-title-row{display:flex;justify-content:space-between;align-items:end;gap:20px}.result-title-row h1{font-size:clamp(34px,5vw,54px)}.query-pill{border:1px solid #74303a;background:#291116;color:#ff8b8b;border-radius:30px;padding:10px 15px;font:12px 'DM Mono',monospace;margin-bottom:25px;white-space:nowrap}
+.notice{border:1px solid #57333a;background:#1a1015;border-radius:9px;padding:15px 18px;margin:22px 0 24px}.notice strong{font-size:12px;color:#ff9a9a}.notice p,.muted{color:#aaaab4;font-size:12px;line-height:1.7;margin:6px 0 0}
+.panel{margin-top:20px}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.result-card{background:#0b0b11;border:1px solid #292932;border-radius:8px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center}.result-card strong{font-size:12px}.pending{font:9px 'DM Mono',monospace;color:#e4ad66;border:1px solid #6b4c29;border-radius:20px;padding:4px 7px}.result-card a{grid-column:1/-1;color:#ff7777;text-decoration:none;font:10px 'DM Mono',monospace}
+.profile-panel .muted{margin:0 0 20px}.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.info-item input,.info-item textarea{width:100%;background:#09090e;border:1px solid #33333e;border-radius:6px;color:white;padding:12px;font:12px Manrope,Arial;outline:none}.info-item input:focus,.info-item textarea:focus{border-color:#b8323d}.info-item.full{grid-column:1/-1}.info-item textarea{resize:vertical}
+.actions{display:flex;align-items:center;gap:10px;margin-top:18px}.secondary-btn{padding:13px 16px}.quiet-btn{background:transparent;color:#aaaab4;padding:12px}.preview{margin-top:20px;padding:16px;background:#0a0a10;border:1px dashed #3b3038;border-radius:8px;color:#bdbdc6;font-size:12px;line-height:1.7}.preview-label{font-size:9px;color:#ff7777}.preview p{margin:8px 0 0}.preview strong{color:#eee}.preview a{color:#ff7777}.privacy-note{color:#777782;font-size:10px;line-height:1.7;margin:18px 2px}
+@media(max-width:700px){.hero{margin-top:58px}.platform-grid{grid-template-columns:repeat(3,1fr)}.result-grid{grid-template-columns:repeat(2,1fr)}.topbar{height:65px}.status{font-size:8px}.search-panel,.panel{padding:17px}.input-row{flex-wrap:wrap}.input-row button{width:100%}.result-title-row{display:block}.query-pill{display:inline-block;margin:0 0 12px}.info-grid{grid-template-columns:1fr}.info-item.full{grid-column:auto}}
+@media(max-width:390px){.platform-grid{grid-template-columns:repeat(2,1fr)}.result-grid{grid-template-columns:1fr}.brand{font-size:12px}}
