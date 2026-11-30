@@ -1,20 +1,10 @@
-# DARKTRACE OSINT — Username Search
+# DARKTRACE OSINT V2
 
-Site statique prêt pour GitHub Pages.
+Déploiement : téléverse les fichiers de cette archive à la racine du dépôt GitHub `DarkeTrace`, remplace les fichiers existants, puis valide avec **Commit changes**. GitHub Pages republiera le site.
 
-## Fichiers
-- `index.html` : page de recherche
-- `results.html` : page de résultats distincte
-- `style.css` : design noir et rouge responsive
-- `app.js` : navigation et liens de profils publics
+- `index.html` : accueil + Username Search
+- `results.html` : liens publics à vérifier manuellement
+- `identity-search.html` : fiche de données professionnelles publiques ou autorisées avec liens sources
+- `app.js` et `style.css` : fonctionnement et design
 
-## Utilisation
-1. Décompressez l'archive.
-2. Ouvrez `index.html` pour tester localement.
-3. Créez un dépôt GitHub et envoyez les quatre fichiers à la racine.
-4. Dans **Settings → Pages**, choisissez la branche `main` et le dossier `/ (root)`.
-5. Enregistrez : GitHub Pages publiera le site.
-
-## Limites importantes
-Le site génère des liens publics à vérifier manuellement. Il ne confirme pas automatiquement l'existence d'un compte et ne scrape pas les plateformes. Les plateformes peuvent modifier leurs URL ou exiger une connexion.
-La fiche d'informations est remplie manuellement avec des informations publiées volontairement ou fournies avec autorisation. Les données saisies restent dans la page : aucun serveur ni stockage distant n'est utilisé.
+Le module Identity Search n'est pas un moteur de recherche de dossiers personnels. Il ne collecte pas de date de naissance, adresse, téléphone, e-mail privé ou localisation. Les données saisies restent dans le navigateur.
