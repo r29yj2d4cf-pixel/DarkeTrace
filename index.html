@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>DARKTRACE OSINT — Username Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">D</span><span>DARKTRACE <i>OSINT</i></span></a>
+    <span class="status"><b></b> PUBLIC DATA ONLY</span>
+  </header>
+  <main class="hero">
+    <div class="eyebrow"><span></span> OPEN SOURCE INTELLIGENCE</div>
+    <h1>USERNAME <em>SEARCH</em></h1>
+    <p class="lead">Explore les profils et les informations qu'une personne a choisi de rendre publics.</p>
+    <form id="searchForm" class="search-panel">
+      <label for="username">NOM D'UTILISATEUR</label>
+      <div class="input-row">
+        <span class="at">@</span>
+        <input id="username" name="username" type="text" maxlength="60" autocomplete="off" placeholder="exemple123" required>
+        <button type="submit">RECHERCHER <span>↗</span></button>
+      </div>
+      <p class="hint">Aucun compte n'est contacté. Les liens proposés doivent être vérifiés manuellement.</p>
+    </form>
+    <section class="platform-section">
+      <div class="section-heading"><span>PLATEFORMES PRISES EN CHARGE</span><small>LIENS PUBLICS</small></div>
+      <div class="platform-grid">
+        <span>Instagram</span><span>TikTok</span><span>YouTube</span><span>Facebook</span>
+        <span>X / Twitter</span><span>Reddit</span><span>GitHub</span><span>Pinterest</span>
+        <span>Twitch</span><span>Discord</span><span>Snapchat</span><span>Telegram</span>
+        <span>Steam</span><span>Roblox</span><span>Spotify</span><span>SoundCloud</span>
+        <span>Medium</span><span>Tumblr</span><span>Threads</span><span>LinkedIn</span>
+        <span>GitLab</span><span>Stack Overflow</span><span>Keybase</span><span>Kaggle</span>
+        <span>Patreon</span><span>Behance</span><span>Dribbble</span><span>Vimeo</span>
+        <span>Flickr</span><span>Mastodon</span>
+      </div>
+    </section>
+  </main>
+  <footer>© DARKTRACE OSINT <span>·</span> OUTIL DE RECHERCHE DE SOURCES PUBLIQUES</footer>
+  <script src="app.js"></script>
+</body>
+</html>
